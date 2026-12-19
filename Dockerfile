@@ -1,4 +1,3 @@
-
 ############################################################
 # build
 ############################################################
@@ -14,11 +13,11 @@ RUN cp -R /tmp/signaling/www /usr/local/
 ############################################################
 FROM ubuntu:focal AS dist
 
-# HTTP/1989
+# HTTP / WebSocket Signaling Port
 EXPOSE 1989
 # SRS binary, config files and srs-console.
 COPY --from=build /usr/local/bin/signaling /usr/local/bin/
 COPY --from=build /usr/local/www /usr/local/www
-# Default workdir and command.
+
 WORKDIR /usr/local
-CMD ["./bin/signaling"]
+CMD ["./bin/signaling", "-listen", "1989", "-root", "./www"]

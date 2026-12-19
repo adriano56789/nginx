@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  srs:
+    image: registry.cn-hangzhou.aliyuncs.com/ossrs/srs:4
+    container_name: livego-srs
+    restart: always
+    ports:
+      - "1935:1935"     # RTMP / RTMPS
+      - "1985:1985"     # HTTP-API
+      - "8080:8080"     # HTTP Server / WHEP / HLS / FLV
+      - "8000:8000/udp" # WebRTC Media Traffic (UDP)
+    volumes:
+      - ./srs/trunk/conf:/usr/local/srs/conf
+    environment:
+      - CANDIDATE=srs.livego.com
+    command: ["objs/srs", "-c", "conf/rtc.conf"]
+
+  signaling:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: livego-signaling
+    restart: always
+    ports:
+      - "1989:1989"     # SFU Signaling WebSocket / API port
+    env_file:
+      - .env.production
+    depends_on:
+      - srs
