@@ -1,0 +1,25 @@
+name: Trigger Container Deploy
+
+# Qualquer mudanca de config neste repo dispara automaticamente o deploy
+# de containers no repo livego.backend (GitHub Actions).
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'conf/**'
+      - '.github/workflows/**'
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch livego.backend deploy-containers
+        env:
+          TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          set -e
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            https://api.github.com/repos/adriano56789/livego.backend/dispatches \
+            -d '{"event_type":"config-changed"}'
